@@ -16,7 +16,8 @@ from urllib.request import urlopen
 from packaging.requirements import Requirement
 from packaging.version import Version
 
-from download_models import MODELS, validate_artifact
+from native_download_models import MODELS, validate_artifact
+from slm_service.common.config import load_settings
 
 
 def get_json(url: str, timeout: float = 10) -> dict:
@@ -65,7 +66,10 @@ def main() -> int:
     if not dependency_failures:
         print(f"PASS {count} applicable requirement entries")
 
+    runtime = load_settings().llm_runtime
     for spec in MODELS:
+        if spec.kind != runtime:
+            continue
         try:
             validate_artifact(spec, args.models_dir.expanduser())
             print(f"PASS Model files: {spec.local_name}")

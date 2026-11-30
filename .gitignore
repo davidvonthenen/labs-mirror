@@ -14,11 +14,14 @@ dist/
 .lab-revision
 
 # agentic rag
+!.env.example
+!.env.*.example
 !.env.openai.example
 !.env.nebius.example
+# ai_media_dataset_20250911-1000lines.csv
+# **/quarterly_filings/
+**/logs/
 validation-report*.json
-ai_media_dataset_20250911-1000lines.csv
-quarterly_filings
 
 ## build
 agentic-rag/support/opensearch
