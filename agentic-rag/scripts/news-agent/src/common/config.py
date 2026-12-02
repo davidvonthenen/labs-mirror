@@ -24,17 +24,18 @@ class Settings:
     opensearch_index: str = "agenticrag-technews-vector-chunks"
 
     # Embeddings and retrieval
-    embedding_model: str = "Qwen/Qwen3-Embedding-0.6B"
+    # use sentence-transformers/all-MiniLM-L6-v2 for systems without GPU acceleration
+    # use Qwen/Qwen3-Embedding-0.6B for more production-like results
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     rag_top_k: int = 5
     rag_num_candidates: int = 5
     rag_max_chunks_per_source: int = 2
     evidence_snippet_max_chars: int = 1200
 
     # which setting
-    external_ai: bool = False
-    external_orch_ai: bool = False
-    external_llm_ai: bool = False
+    use_external_ai: bool = False
     use_openai: bool = False
+    use_anthropic: bool = False
 
     # OpenAI-compatible Nemotron routing/verifier service
     orch_url: str = "http://127.0.0.1:8002/v1"
@@ -48,7 +49,7 @@ class Settings:
     # OpenAI-compatible Qwen synthesis service
     llm_url: str = "http://127.0.0.1:8001/v1"
     llm_api_key: str = "not-needed"
-    llm_model: str = "Qwen/Qwen2.5-7B-Instruct"
+    llm_model: str = "Qwen/Qwen2.5-7B-Instruct-1M"
     llm_temperature: float = 0.2
     llm_top_p: float = 0.9
     llm_max_tokens: int = 127000
@@ -127,7 +128,7 @@ def _load_dotenv(env_file: str | None) -> None:
         return
 
     project_root = Path(__file__).resolve().parents[2]
-    for candidate in (Path.cwd() / ".env", project_root / ".env"):
+    for candidate in (Path.cwd() / ".env", project_root / ".env", project_root.parents[1] / ".env"):
         if candidate.exists():
             load_dotenv(candidate, override=False)
             return
@@ -141,83 +142,60 @@ def load_settings(env_file: str | None = None) -> Settings:
     port = _get_int("A2A_PORT", Settings.a2a_port)
     default_app_url = f"http://127.0.0.1:{port}" if host == "0.0.0.0" else f"http://{host}:{port}"
 
-
-    external_ai = os.getenv("USE_EXTERNAL_AI", "false").lower() in ("1", "true", "yes", "on")
-    external_orch_ai = os.getenv("USE_EXTERNAL_ORCH_AI", "false").lower() in ("1", "true", "yes", "on")
-    external_llm_ai = os.getenv("USE_EXTERNAL_LLM_AI", "false").lower() in ("1", "true", "yes", "on")
-    if external_ai:
-        external_orch_ai = True
-        external_llm_ai = True
-    use_openai = os.getenv("USE_EXTERNAL_OPENAI", "false").lower() in ("1", "true", "yes", "on")
-    if use_openai:
-        external_ai = True
-        external_orch_ai = True
-        external_llm_ai = True
+    _use_external_ai = _get_bool("USE_EXTERNAL_AI", False)
+    _use_openai = _get_bool("USE_EXTERNAL_OPENAI", False)
+    _use_anthropic = _get_bool("USE_EXTERNAL_ANTHROPIC", False)
+    if _use_openai:
+        _use_anthropic = _use_external_ai = False
+    elif _use_anthropic:
+        _use_external_ai = False
+    elif not _use_external_ai:
+        _use_anthropic = bool(_get_str("ANTHROPIC_API_KEY", "")) and not _get_str("OPENAI_API_KEY", "")
+        _use_openai = not _use_anthropic
 
     # ORCH
-    _orch_url = os.getenv("ORCH_URL", Settings.orch_url)
-    if external_orch_ai:
-        if use_openai:
-            _orch_url = "https://api.openai.com/v1"
-        else:
-            _orch_url = _get_str("EXTERNAL_ORCH_URL", "https://api.openai.com/v1")
-
-    _orch_api_key = os.getenv("ORCH_API_KEY", Settings.orch_api_key)
-    if use_openai:
-        _orch_api_key = _get_str("OPENAI_API_KEY", "")
-    elif external_orch_ai:
-        _orch_api_key = _get_str("EXTERNAL_ORCH_API_KEY", Settings.orch_api_key)
-
-    _orch_model = os.getenv("ORCH_MODEL", Settings.orch_model)
-    if use_openai:
-        _orch_model = os.getenv("OPENAI_MODEL", "gpt-5.4")
-    elif external_orch_ai:
-        _orch_model = os.getenv("EXTERNAL_ORCH_MODEL", "")
-
+    _orch_url = _get_str("ORCH_URL", "https://api.openai.com/v1")
+    _orch_api_key = _get_str("OPENAI_API_KEY", "")
+    _orch_model = _get_str("ORCH_MODEL", _get_str("OPENAI_MODEL", "gpt-6-luna"))
     _orch_max_tokens = _get_int("ORCH_MAX_TOKENS", Settings.orch_max_tokens)
-    if external_orch_ai or use_openai:
-        _orch_max_tokens = _get_int("EXTERNAL_ORCH_MAX_TOKENS", 127000)
+    if _use_anthropic:
+        _orch_url = _get_str("ORCH_URL", "https://api.anthropic.com/v1")
+        _orch_api_key = _get_str("ANTHROPIC_API_KEY", "")
+        _orch_model = _get_str("ORCH_MODEL", _get_str("ANTHROPIC_MODEL", "claude-haiku-5-5"))
+    elif _use_external_ai:
+        _orch_url = _get_str("ORCH_URL", "http://127.0.0.1:8002/v1")
+        _orch_api_key = "not-needed"
+        _orch_model = ""
 
     # LLM
-    _llm_url = os.getenv("LLM_URL", Settings.llm_url)
-    if external_llm_ai:
-        if use_openai:
-            _llm_url = "https://api.openai.com/v1"
-        else:
-            _llm_url = _get_str("EXTERNAL_LLM_URL", "https://api.openai.com/v1")
-
-    _llm_api_key = os.getenv("LLM_API_KEY", Settings.llm_api_key)
-    if use_openai:
-        _llm_api_key = _get_str("OPENAI_API_KEY", "")
-    elif external_llm_ai:
-        _llm_api_key = _get_str("EXTERNAL_LLM_API_KEY", Settings.llm_api_key)
-
-    _llm_model = os.getenv("LLM_MODEL", Settings.llm_model)
-    if use_openai:
-        _llm_model = os.getenv("OPENAI_MODEL", "gpt-5.4")
-    elif external_llm_ai:
-        _llm_model = os.getenv("EXTERNAL_LLM_MODEL", "")
-
-    _llm_max_tokens = _get_int("LLM_MAX_TOKENS", Settings.llm_max_tokens)
-    if external_llm_ai or use_openai:
-        _llm_max_tokens = _get_int("EXTERNAL_LLM_MAX_TOKENS", 127000)
+    _llm_url = _get_str("LLM_URL", "https://api.openai.com/v1")
+    _llm_api_key = _get_str("OPENAI_API_KEY", "")
+    _llm_model = _get_str("LLM_MODEL", _get_str("OPENAI_MODEL", "gpt-6-luna"))
+    _llm_max_tokens = _get_int("EXTERNAL_LLM_MAX_TOKENS", 127000)
+    if _use_anthropic:
+        _llm_url = _get_str("LLM_URL", "https://api.anthropic.com/v1")
+        _llm_api_key = _get_str("ANTHROPIC_API_KEY", "")
+        _llm_model = _get_str("LLM_MODEL", _get_str("ANTHROPIC_MODEL", "claude-haiku-5-5"))
+    elif _use_external_ai:
+        _llm_url = _get_str("LLM_URL", "ttp://127.0.0.1:8001/v1")
+        _llm_api_key = "not-needed"
+        _llm_model = ""
 
     return Settings(
         opensearch_host=_get_str("OPENSEARCH_HOST", Settings.opensearch_host),
         opensearch_port=_get_int("OPENSEARCH_PORT", Settings.opensearch_port),
         opensearch_user=_get_str("OPENSEARCH_USER", Settings.opensearch_user),
-        opensearch_password=_get_str("OPENSEARCH_PASS", Settings.opensearch_password),
+        opensearch_password=_get_str("OPENSEARCH_PASSWORD", Settings.opensearch_password),
         opensearch_ssl=_get_bool("OPENSEARCH_SSL", Settings.opensearch_ssl),
-        opensearch_index=_get_str("OPENSEARCH_INDEX", Settings.opensearch_index),
+        opensearch_index=_get_str("OPENSEARCH_NEWS_INDEX", _get_str("OPENSEARCH_INDEX", Settings.opensearch_index)),
         embedding_model=_get_str("EMBEDDING_MODEL", Settings.embedding_model),
         rag_top_k=_get_int("RAG_TOP_K", Settings.rag_top_k),
         rag_num_candidates=_get_int("RAG_NUM_CANDIDATES", Settings.rag_num_candidates),
         rag_max_chunks_per_source=_get_int("RAG_MAX_CHUNKS_PER_SOURCE", Settings.rag_max_chunks_per_source),
         evidence_snippet_max_chars=_get_int("EVIDENCE_SNIPPET_MAX_CHARS", Settings.evidence_snippet_max_chars),
-        external_ai=external_ai,
-        external_orch_ai=external_orch_ai,
-        external_llm_ai=external_llm_ai,
-        use_openai=use_openai,
+        use_external_ai=_use_external_ai,
+        use_openai=_use_openai,
+        use_anthropic=_use_anthropic,
         orch_url=_orch_url.rstrip("/"),
         orch_api_key=_orch_api_key,
         orch_model=_orch_model,
