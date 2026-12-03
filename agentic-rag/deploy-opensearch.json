@@ -29,7 +29,7 @@
   "aiSearchPlugin": true,
   "knnPlugin": true,
   "loadBalancer": true,
-  "name": "ICLabs_RAG-Retrieval",
+  "name": "ICLabs_Agentic-RAG",
   "notificationsPlugin": false,
   "opensearchDashboards": [
     {
