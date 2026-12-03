@@ -30,8 +30,6 @@ class Settings:
     orch_url: str = "http://127.0.0.1:8002/v1"
     orch_api_key: str = "not-needed"
     orch_model: str = "nvidia/Nemotron-Orchestrator-8B"
-    orch_temperature: float = 0.0
-    orch_top_p: float = 0.9
     orch_max_tokens: int = 127000
     orch_request_timeout: float = 600.0
 
@@ -39,8 +37,6 @@ class Settings:
     llm_url: str = "http://127.0.0.1:8001/v1"
     llm_api_key: str = "not-needed"
     llm_model: str = "Qwen/Qwen2.5-7B-Instruct-1M"
-    llm_temperature: float = 0.2
-    llm_top_p: float = 0.9
     llm_max_tokens: int = 127000
     llm_request_timeout: float = 600.0
 
@@ -132,7 +128,7 @@ def load_settings(env_file: str | None = None) -> Settings:
         _use_anthropic = bool(_get_str("ANTHROPIC_API_KEY", "")) and not _get_str("OPENAI_API_KEY", "")
         _use_openai = not _use_anthropic
 
-     # ORCH
+    # ORCH
     _orch_url = _get_str("ORCH_URL", "https://api.openai.com/v1")
     _orch_api_key = _get_str("OPENAI_API_KEY", "")
     _orch_model = _get_str("ORCH_MODEL", _get_str("OPENAI_MODEL", "gpt-6-luna"))
@@ -143,8 +139,8 @@ def load_settings(env_file: str | None = None) -> Settings:
         _orch_model = _get_str("ORCH_MODEL", _get_str("ANTHROPIC_MODEL", "claude-haiku-5-5"))
     elif _use_external_ai:
         _orch_url = _get_str("ORCH_URL", "http://127.0.0.1:8002/v1")
-        _orch_api_key = "not-needed"
-        _orch_model = ""
+        _orch_api_key = _get_str("EXTERNAL_ORCH_API_KEY", "not-needed")
+        _orch_model = _get_str("EXTERNAL_ORCH_MODEL", _get_str("ORCH_MODEL", ""))
 
     # LLM
     _llm_url = _get_str("LLM_URL", "https://api.openai.com/v1")
@@ -156,9 +152,9 @@ def load_settings(env_file: str | None = None) -> Settings:
         _llm_api_key = _get_str("ANTHROPIC_API_KEY", "")
         _llm_model = _get_str("LLM_MODEL", _get_str("ANTHROPIC_MODEL", "claude-haiku-5-5"))
     elif _use_external_ai:
-        _llm_url = _get_str("LLM_URL", "ttp://127.0.0.1:8001/v1")
-        _llm_api_key = "not-needed"
-        _llm_model = ""
+        _llm_url = _get_str("LLM_URL", "http://127.0.0.1:8001/v1")
+        _orch_api_key = _get_str("EXTERNAL_LLM_API_KEY", "not-needed")
+        _llm_model = _get_str("EXTERNAL_LLM_MODEL", _get_str("LLM_MODEL", ""))
 
     defaults = Settings()
     return Settings(
@@ -176,8 +172,6 @@ def load_settings(env_file: str | None = None) -> Settings:
         llm_url=_llm_url.rstrip("/"),
         llm_api_key=_llm_api_key,
         llm_model=_llm_model,
-        llm_temperature=_get_float("LLM_TEMPERATURE", Settings.llm_temperature),
-        llm_top_p=_get_float("LLM_TOP_P", Settings.llm_top_p),
         llm_max_tokens=_llm_max_tokens,
         llm_request_timeout=_get_float("LLM_REQUEST_TIMEOUT", Settings.llm_request_timeout),
         news_agent_url=_get_str("NEWS_AGENT_URL", defaults.news_agent_url).rstrip("/"),

@@ -12,12 +12,12 @@ services:
       LAB_REPO_DIR: /workspace/agentic-rag
       LAB_CONTAINER: "true"
       HF_HOME: /home/lab/.cache/huggingface
-      USE_EXTERNAL_AI: ${USE_EXTERNAL_AI:-true}
+      USE_EXTERNAL_AI: ${USE_EXTERNAL_AI:-false}
       USE_EXTERNAL_OPENAI: ${USE_EXTERNAL_OPENAI:-true}
       HF_TOKEN: ${HF_TOKEN:-}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-5.4}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-luna}
       USE_EXTERNAL_ORCH_AI: ${USE_EXTERNAL_ORCH_AI:-}
       EXTERNAL_ORCH_URL: ${EXTERNAL_ORCH_URL:-}
       EXTERNAL_ORCH_API_KEY: ${EXTERNAL_ORCH_API_KEY:-}

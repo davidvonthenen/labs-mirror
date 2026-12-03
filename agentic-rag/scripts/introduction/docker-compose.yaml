@@ -1,6 +1,6 @@
 services:
   opensearch:
-    image: docker.io/opensearchproject/opensearch:3.5.0
+    image: docker.io/opensearchproject/opensearch:3.9.0
     container_name: opensearch-single
     environment:
       discovery.type: single-node
@@ -26,7 +26,7 @@ services:
         aliases: [opensearch-single]
 
   dashboards:
-    image: docker.io/opensearchproject/opensearch-dashboards:3.5.0
+    image: docker.io/opensearchproject/opensearch-dashboards:3.9.0
     container_name: opensearch-single-dashboards
     environment:
       OPENSEARCH_HOSTS: '["http://opensearch-single:9200"]'

@@ -82,13 +82,13 @@ def main() -> int:
     try:
         info = get_json(search_url)
         version = info.get("version", {}).get("number")
-        if version != "3.5.0":
-            failures.append(f"Expected OpenSearch 3.5.0; found {version!r}")
+        if version != "3.9.0":
+            failures.append(f"Expected OpenSearch 3.9.0; found {version!r}")
         health = get_json(search_url + "/_cluster/health")
         status = health.get("status")
         if status not in {"green", "yellow"}:
             failures.append(f"OpenSearch is not ready: status={status!r}")
-        elif version == "3.5.0":
+        elif version == "3.9.0":
             print(f"PASS OpenSearch {version} at {search_url} ({status})")
     except Exception as exc:
         failures.append(f"Cannot verify OpenSearch at {search_url}: {exc}")
