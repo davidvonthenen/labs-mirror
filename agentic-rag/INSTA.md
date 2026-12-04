@@ -71,10 +71,13 @@ overlap.
 `OPENSEARCH_PASSWORD` is the password environment variable for both managed
 and direct execution. The CLI stores the provider's
 credentials and supplies `OPENSEARCH_HOST`, `OPENSEARCH_USER`, and
-`OPENSEARCH_PASSWORD`, together with `OPENSEARCH_PORT` and `OPENSEARCH_SSL`, to
-managed service, task, and coding-session processes. Both managed connection
-credentials select HTTPS in the expert clients. The managed manifest requires
-`OPENSEARCH_SSL=true` for certificate verification.
+`OPENSEARCH_PASSWORD`, together with `OPENSEARCH_PORT`, to
+managed service, task, and coding-session processes.
+Both connection credentials select HTTPS in the Python
+expert clients. Their certificate and hostname verification are controlled by
+`OPENSEARCH_DISABLE_SSL_CERTS` (default `false`). Setting it to `true` skips
+both checks in the Python clients only; the CLI still requires a trusted HTTPS
+endpoint. Use the override only in an isolated development environment.
 
 For on-device Qwen and Nemotron Orchestrator, follow [local-model setup](references/NATIVE_SETUP.md).
 For another inference endpoint, use the [OpenAI-compatible provider settings](references/OPENAI_COMPATIBLE.md).
