@@ -209,10 +209,10 @@ as an argv value, not by constructing a shell or Make expression.
 
 Open the lab checkout in Codex, Claude Code, or another editor. Point the
 assistant at `AGENTS.md`; `CLAUDE.md` delegates to the same instructions.
-Follow [Task 1](tasks/introduction.md) to start local OpenSearch and
-Dashboards with Compose, supply your inference provider's API key, prepare
-Python 3.12, and check model access. Keep both containers running through
-Task 5. The agents, MCP servers, and client run in your laptop terminals. Activate the workshop environment in each terminal. A
+Follow [Task 1](tasks/introduction.md) to select local OpenSearch (the default)
+or connect directly to an Instaclustr cluster using its connection settings,
+supply your inference provider's API key, prepare Python 3.12, and check model
+access. Keep local database containers running through Task 5 if used. The agents, MCP servers, and client run in your laptop terminals. Activate the workshop environment in each terminal. A
 separately opened editor or shell does not inherit a managed stack's provider
 outputs. Use `insta exec` when you want the managed connection.
 
