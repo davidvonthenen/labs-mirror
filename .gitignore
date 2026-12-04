@@ -6,16 +6,11 @@ __pycache__/
 *.pyc
 **/commands.txt
 
-# CLI
-bin/
-dist/
-
-# rag retrieval
+# LAB SPECIFIC
+## rag retrieval
 .lab-revision
 
-# agentic rag
-!.env.example
-!.env.*.example
+## agentic moe
 !.env.openai.example
 !.env.nebius.example
 # ai_media_dataset_20250911-1000lines.csv
@@ -24,8 +19,9 @@ dist/
 validation-report*.json
 
 ## build
-agentic-rag/support/opensearch
+agentic-moe/support/opensearch
 opensearch-users.csv
+commands.txt
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
