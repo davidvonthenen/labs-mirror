@@ -82,7 +82,7 @@ user/password values can mask generated credentials. Leave explicit connection
 overrides unset when provisioning; follow [INSTA.md](../INSTA.md). Do not add a
 second password environment variable to work around stale settings.
 
-With both OpenSearch credentials set, the experts connect over HTTPS and use `OPENSEARCH_SSL` for certificate verification.
+With both OpenSearch credentials set, the experts connect over HTTPS. Certificate and hostname verification are enabled by default (`OPENSEARCH_DISABLE_SSL_CERTS=false`). Setting `OPENSEARCH_DISABLE_SSL_CERTS=true` disables both checks without switching to HTTP. Use this override only in isolated development environments; the CLI performs its own verified HTTPS checks.
 The default laptop Compose deployment uses HTTP on loopback. The experts use that connection without database credentials. [News connection](../scripts/news-agent/src/common/opensearch_client.py) · [Financial connection](../scripts/financials-agent/src/common/opensearch_client.py)
 
 ## Services and transport probes
